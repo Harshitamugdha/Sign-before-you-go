@@ -1,0 +1,61 @@
+import { useEffect } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import SignatureInk from './SignatureInk';
+import { TopicLabel } from './SignatureCard';
+import { X } from '@phosphor-icons/react';
+import { lockScroll } from '../lib/scroll';
+
+export default function SignatureModal({ msg, onClose }) {
+  useEffect(() => {
+    if (!msg) return undefined;
+    lockScroll(true);
+    const onKey = (e) => e.key === 'Escape' && onClose();
+    window.addEventListener('keydown', onKey);
+    return () => {
+      lockScroll(false);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [msg, onClose]);
+
+  return (
+    <AnimatePresence>
+      {msg && (
+        <motion.div
+          className="sig-modal-backdrop"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          onClick={onClose}
+        >
+          <motion.article
+            layoutId={`card-${msg.id}`}
+            className="sig-card sig-modal"
+            onClick={(e) => e.stopPropagation()}
+            transition={{ type: 'spring', stiffness: 160, damping: 22 }}
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Message from ${msg.name}`}
+          >
+            <span className="tape" aria-hidden="true" />
+            <TopicLabel topic={msg.topic} />
+            <motion.p
+              className="sig-message"
+              style={{ fontFamily: `'${msg.font || 'Caveat'}', cursive` }}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0, transition: { delay: 0.2 } }}
+            >
+              {msg.message}
+            </motion.p>
+            <div className="sig-sign">
+              <SignatureInk name={msg.name} font={msg.font} strokes={msg.strokes} play delay={0.35} duration={2} />
+              <span className="sig-name">{msg.name}</span>
+            </div>
+            <button className="sig-modal-close" onClick={onClose} aria-label="Close">
+              <X size={16} weight="bold" />
+            </button>
+          </motion.article>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}

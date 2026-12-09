@@ -1,0 +1,71 @@
+.preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: grid;
+  place-items: center;
+}
+
+.pre-panel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 50.5%;
+  background: var(--paper);
+}
+
+.pre-panel.top {
+  top: 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.pre-panel.bottom {
+  bottom: 0;
+}
+
+.pre-center {
+  position: relative;
+  z-index: 2;
+}
+
+.pre-sig {
+  overflow: visible;
+}
+
+.pre-meta {
+  position: absolute;
+  z-index: 2;
+  left: 28px;
+  right: 28px;
+  bottom: 26px;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.pre-num {
+  font-family: var(--serif);
+  font-size: 64px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.pre-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+}
+
+.pre-choose {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+  min-height: 54px;
+}
+
+.pre-hint {
+  font-size: 24px;
+  color: var(--graphite);
+}
