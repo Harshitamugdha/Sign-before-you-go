@@ -4,6 +4,10 @@ An end-of-semester **last-day signature wall**, built in pure React.
 
 A 3D yearbook flips open, the semester plays out chapter by chapter (week 1 in August to the last day in December), and everyone signs the wall with what they loved about the semester: the classes, the people and the moments. Every section is animated.
 
+## Deploy
+
+The site deploys on Vercel from `main`: push and it goes live.
+
 ## Run it
 
 ```bash
@@ -30,11 +34,14 @@ Needs Node 18 or newer.
 Signatures are stored in a free [Supabase](https://supabase.com) database, so everyone sees the same wall and new notes appear live.
 
 1. Create a Supabase project.
-2. Open **SQL Editor**, paste [`supabase/schema.sql`](supabase/schema.sql) and run it. It creates the `signatures` table, lets anyone read and add notes (no editing or deleting from the site) and turns on live updates.
+2. Open **SQL Editor**, paste [`supabase/schema.sql`](supabase/schema.sql) and run it. It creates the `signatures` table, lets anyone read and add notes, lets only a note's author remove it, and turns on live updates. Running it again is safe.
 3. Copy `.env.example` to `.env.local` and fill in the project URL and anon key from **Project Settings > API**.
-4. `npm run dev` to try it, `npm run deploy` to publish.
+4. `npm run dev` to try it locally.
+5. On Vercel, add the same two variables in **Project Settings > Environment Variables**, then redeploy.
 
-Without `.env.local` the site still works, but notes are saved only in each visitor's browser. To remove an unwanted note, delete its row in **Table Editor > signatures**.
+Without these variables the site still works, but notes are saved only in each visitor's browser.
+
+**Removing notes:** your own notes show a *yours* tag. Open one and choose *Remove my note*. The browser you signed in keeps a private key for each of your notes, so nobody else can remove them (and if you clear your browser data, the site can't either). To remove any note as the wall's owner, delete its row in Supabase **Table Editor > signatures**.
 
 ## Edit the content
 

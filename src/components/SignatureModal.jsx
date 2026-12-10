@@ -1,11 +1,45 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import SignatureInk from './SignatureInk';
 import { TopicLabel } from './SignatureCard';
-import { X } from '@phosphor-icons/react';
+import { Trash, X } from '@phosphor-icons/react';
 import { lockScroll } from '../lib/scroll';
 
-export default function SignatureModal({ msg, onClose }) {
+function RemoveNote({ id, onRemove }) {
+  const [step, setStep] = useState('idle'); // idle | confirm | busy | failed
+  if (step === 'idle' || step === 'failed') {
+    return (
+      <div className="sig-remove">
+        <button type="button" className="sig-remove-btn" onClick={() => setStep('confirm')}>
+          <Trash size={14} weight="bold" /> Remove my note
+        </button>
+        {step === 'failed' && <span className="sig-remove-msg">Couldn't remove it. Check your connection and try again.</span>}
+      </div>
+    );
+  }
+  return (
+    <div className="sig-remove" role="group" aria-label="Confirm removal">
+      <span className="sig-remove-msg">Remove it from the wall for everyone?</span>
+      <button
+        type="button"
+        className="sig-remove-btn danger"
+        disabled={step === 'busy'}
+        onClick={async () => {
+          setStep('busy');
+          const ok = await onRemove(id);
+          if (!ok) setStep('failed');
+        }}
+      >
+        {step === 'busy' ? 'Removing…' : 'Yes, remove'}
+      </button>
+      <button type="button" className="sig-remove-btn" disabled={step === 'busy'} onClick={() => setStep('idle')}>
+        Keep it
+      </button>
+    </div>
+  );
+}
+
+export default function SignatureModal({ msg, onClose, canRemove = false, onRemove }) {
   useEffect(() => {
     if (!msg) return undefined;
     lockScroll(true);
@@ -50,6 +84,7 @@ export default function SignatureModal({ msg, onClose }) {
               <SignatureInk name={msg.name} font={msg.font} strokes={msg.strokes} play delay={0.35} duration={2} />
               <span className="sig-name">{msg.name}</span>
             </div>
+            {canRemove && onRemove && <RemoveNote key={msg.id} id={msg.id} onRemove={onRemove} />}
             <button className="sig-modal-close" onClick={onClose} aria-label="Close">
               <X size={16} weight="bold" />
             </button>

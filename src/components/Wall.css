@@ -288,6 +288,74 @@
   transform: rotate(90deg);
 }
 
+/* "yours" marker and remove controls for notes signed in this browser */
+.sig-mine {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--c-leaf-wash);
+  color: #2f6b45;
+}
+
+.sig-modal .sig-mine {
+  display: none;
+}
+
+.sig-remove {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1px dashed var(--line);
+}
+
+.sig-remove-msg {
+  font-size: 14px;
+  color: var(--graphite);
+  margin-right: 4px;
+}
+
+.sig-remove-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-size: 14px;
+  color: var(--ink);
+  cursor: pointer;
+  transition: border-color 0.25s, background 0.25s, color 0.25s;
+}
+
+.sig-remove-btn:hover {
+  border-color: var(--ink);
+}
+
+.sig-remove-btn:active {
+  transform: translateY(1px);
+}
+
+.sig-remove-btn.danger {
+  background: #b93a43;
+  border-color: #b93a43;
+  color: #fff;
+}
+
+.sig-remove-btn:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
 /* ---------- Sign form ---------- */
 .sign-form {
   display: flex;

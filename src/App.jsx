@@ -18,7 +18,7 @@ import './components/Wall.css';
 export default function App() {
   const [ready, setReady] = useState(false);
   const sparkRef = useRef(null);
-  const { messages, addMessage, status } = useMessages();
+  const { messages, addMessage, removeMessage, canRemove, status } = useMessages();
   useLenis();
 
   const spark = useCallback((x, y) => sparkRef.current?.spark(x, y), []);
@@ -66,7 +66,7 @@ export default function App() {
           <Hero ready={ready} />
           <Chapters />
           <LovedSem messages={messages} />
-          <SignatureWall messages={messages} addMessage={addMessage} status={status} />
+          <SignatureWall messages={messages} addMessage={addMessage} removeMessage={removeMessage} canRemove={canRemove} status={status} />
           <Outro messages={messages} />
         </main>
       </ClickSpark>

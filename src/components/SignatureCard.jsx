@@ -19,7 +19,7 @@ export function TopicLabel({ topic }) {
   );
 }
 
-export default function SignatureCard({ msg, fresh = false, onOpen, index = 0 }) {
+export default function SignatureCard({ msg, fresh = false, mine = false, onOpen, index = 0 }) {
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: '0px 0px -12% 0px' });
   const rot = rotationFor(msg.id);
@@ -46,6 +46,7 @@ export default function SignatureCard({ msg, fresh = false, onOpen, index = 0 })
     >
       <span className="tape" aria-hidden="true">{fresh ? 'new!' : ''}</span>
       <TopicLabel topic={msg.topic} />
+      {mine && <span className="sig-mine">yours</span>}
       <p className="sig-message" style={{ fontFamily: `'${msg.font || 'Caveat'}', cursive` }}>
         {msg.message}
       </p>

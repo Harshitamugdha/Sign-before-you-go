@@ -33,7 +33,14 @@ export async function fetchSignatures() {
   return data.map(fromRow);
 }
 
-export async function insertSignature(msg) {
+// The author keeps a random key in their browser; the database stores only its SHA-256,
+// so only the person who signed a note can remove it from the site.
+export async function hashKey(key) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(key));
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+export async function insertSignature(msg, ownerKey) {
   const { error } = await supabase.from(TABLE).insert({
     id: msg.id,
     name: msg.name,
@@ -41,9 +48,16 @@ export async function insertSignature(msg) {
     topic: msg.topic,
     font: msg.font,
     strokes: compact(msg.strokes),
+    owner_hash: ownerKey ? await hashKey(ownerKey) : null,
   });
   // 23505 = this id is already stored (a retry after a slow network): that counts as saved.
   if (error && error.code !== '23505') throw error;
+}
+
+export async function deleteSignature(id, ownerKey) {
+  const { data, error } = await supabase.rpc('delete_signature', { p_id: id, p_key: ownerKey });
+  if (error) throw error;
+  return data === true;
 }
 
 export function subscribeSignatures({ onInsert, onDelete }) {

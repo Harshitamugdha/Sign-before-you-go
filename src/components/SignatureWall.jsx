@@ -36,7 +36,7 @@ function useColumns(ref) {
   return cols;
 }
 
-export default function SignatureWall({ messages, addMessage, status = 'local' }) {
+export default function SignatureWall({ messages, addMessage, removeMessage, canRemove = () => false, status = 'local' }) {
   const sectionRef = useRef(null);
   const gridRef = useRef(null);
   const countRef = useRef(null);
@@ -156,7 +156,7 @@ export default function SignatureWall({ messages, addMessage, status = 'local' }
                     {col.map(({ m, i }) => (
                       <motion.div layout="position" key={m.id} className="sig-slot">
                         <div data-flip-id={m.id === freshId ? 'new-sig' : undefined} data-fresh={m.id === freshId ? 'true' : undefined}>
-                          <SignatureCard msg={m} index={i} fresh={m.id === freshId} onOpen={setOpen} />
+                          <SignatureCard msg={m} index={i} fresh={m.id === freshId} mine={canRemove(m.id)} onOpen={setOpen} />
                         </div>
                       </motion.div>
                     ))}
@@ -168,7 +168,19 @@ export default function SignatureWall({ messages, addMessage, status = 'local' }
         </div>
       </div>
 
-      <SignatureModal msg={open} onClose={() => setOpen(null)} />
+      <SignatureModal
+        msg={open}
+        canRemove={open ? canRemove(open.id) : false}
+        onRemove={async (id) => {
+          const ok = await removeMessage(id);
+          if (ok) {
+            sound.flip();
+            setOpen(null);
+          }
+          return ok;
+        }}
+        onClose={() => setOpen(null)}
+      />
     </section>
   );
 }
