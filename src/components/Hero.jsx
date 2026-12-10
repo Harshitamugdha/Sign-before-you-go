@@ -3,7 +3,7 @@ import { Canvas } from '@react-three/fiber';
 import SplitText from './reactbits/SplitText';
 import CircularText from './reactbits/CircularText';
 import Magnet from './reactbits/Magnet';
-import { Atom, PenNib } from '@phosphor-icons/react';
+import { GraduationCap, PenNib } from '@phosphor-icons/react';
 import { scrollToTarget } from '../lib/scroll';
 import { gsap, useGSAP } from '../lib/gsap';
 import useInViewport from '../three/useInViewport';
@@ -78,7 +78,7 @@ export default function Hero({ ready }) {
 
         <div className="hero-copy wrap">
           <div className="hero-meta">
-            <span className="code-chip">semester.unmount() in progress</span>
+            <span className="code-chip">last day of the semester</span>
           </div>
           {ready && (
             <h1 className="display hero-title">
@@ -90,8 +90,8 @@ export default function Hero({ ready }) {
             </h1>
           )}
           <p className="hero-lede">
-            Leave a note on the class wall: what you loved about <b className="hl sky">React</b>, about <b className="hl">this semester</b>, and about the people
-            who debugged with you.
+            Leave a note on the class wall: what you loved about your <b className="hl sky">classes</b>, about <b className="hl">this semester</b>, and about the people
+            who got you through it.
           </p>
           <div className="hero-cta">
             <Magnet padding={70} magnetStrength={3}>
@@ -104,7 +104,7 @@ export default function Hero({ ready }) {
 
         <div className="hero-badge">
           <CircularText text="CLASS OF 2026 • SIGNED • SEALED • " size={150} fontSize={14} fontWeight={600} spinDuration={18} onHover="speedUp">
-            <Atom className="hero-badge-core" size={34} weight="light" />
+            <GraduationCap className="hero-badge-core" size={34} weight="light" />
           </CircularText>
         </div>
 

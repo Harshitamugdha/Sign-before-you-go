@@ -2,9 +2,10 @@ import { useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import SignaturePad from './SignaturePad';
 import Magnet from './reactbits/Magnet';
-import { ArrowCounterClockwise, Atom, Eraser, PenNib, Sparkle } from '@phosphor-icons/react';
+import { ArrowCounterClockwise, Eraser, PenNib } from '@phosphor-icons/react';
+import { TOPIC_ICONS } from './SignatureCard';
 import { sound } from '../lib/audio';
-import { FONTS } from '../data/messages';
+import { FONTS, TOPICS } from '../data/messages';
 import { Flip } from '../lib/gsap';
 import { setPendingFlip } from '../lib/flipBus';
 import { scrollToTarget } from '../lib/scroll';
@@ -19,7 +20,7 @@ export default function SignForm({ onSign }) {
   const { spark } = useSpark();
   const [name, setName] = useState('');
   const [message, setMessage] = useState('');
-  const [topic, setTopic] = useState('react');
+  const [topic, setTopic] = useState(TOPICS[0].key);
   const [font, setFont] = useState(FONTS[0]);
   const [strokes, setStrokes] = useState([]);
   const [sent, setSent] = useState(false);
@@ -77,10 +78,7 @@ export default function SignForm({ onSign }) {
         <div className="field">
           <span>This message is about</span>
           <div className="toggle" role="radiogroup">
-            {[
-              ['react', 'ReactJS', Atom],
-              ['sem', 'This sem', Sparkle],
-            ].map(([k, label, Icon]) => (
+            {TOPICS.map(({ key: k, label }) => [k, label, TOPIC_ICONS[k]]).map(([k, label, Icon]) => (
               <button
                 type="button"
                 key={k}
@@ -103,7 +101,7 @@ export default function SignForm({ onSign }) {
           <textarea
             value={message}
             onChange={(e) => setMessage(e.target.value.slice(0, MAX))}
-            placeholder={topic === 'react' ? 'Hooks changed my life because…' : 'The best part of this semester was…'}
+            placeholder={TOPICS.find((t) => t.key === topic).placeholder}
             rows={3}
             style={{ fontFamily: `'${font}', cursive` }}
           />

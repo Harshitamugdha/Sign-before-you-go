@@ -1,3 +1,7 @@
 node_modules
 dist
 .playwright-mcp
+.git-onedrive-backup
+.env
+.env.*
+!.env.example

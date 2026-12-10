@@ -1,8 +1,9 @@
 import { lazy, Suspense, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { LayoutGroup, motion } from 'motion/react';
-import { Atom, Sparkle, SquaresFour } from '@phosphor-icons/react';
+import { SquaresFour } from '@phosphor-icons/react';
+import { TOPICS } from '../data/messages';
 import { sound } from '../lib/audio';
-import SignatureCard from './SignatureCard';
+import SignatureCard, { TOPIC_ICONS } from './SignatureCard';
 import SignatureModal from './SignatureModal';
 import SignForm from './SignForm';
 import SplitText from './reactbits/SplitText';
@@ -12,11 +13,13 @@ import { useSpark } from '../context/SparkContext';
 
 const ShirtWall = lazy(() => import('../three/ShirtWall'));
 
-const FILTERS = [
-  ['all', 'Everything', SquaresFour],
-  ['react', 'React', Atom],
-  ['sem', 'The sem', Sparkle],
-];
+const FILTERS = [['all', 'Everything', SquaresFour], ...TOPICS.map((t) => [t.key, t.label, TOPIC_ICONS[t.key]])];
+
+const STATUS_TEXT = {
+  live: 'live: new notes appear as people sign',
+  loading: 'connecting to the wall…',
+  offline: "can't reach the wall right now. Your note will be saved and sent later.",
+};
 
 function useColumns(ref) {
   const [cols, setCols] = useState(2);
@@ -33,7 +36,7 @@ function useColumns(ref) {
   return cols;
 }
 
-export default function SignatureWall({ messages, addMessage }) {
+export default function SignatureWall({ messages, addMessage, status = 'local' }) {
   const sectionRef = useRef(null);
   const gridRef = useRef(null);
   const countRef = useRef(null);
@@ -112,8 +115,14 @@ export default function SignatureWall({ messages, addMessage }) {
             textAlign="left"
           />
           <p className="wall-sub">
-            <span ref={countRef} className="hl rose">0</span> notes so far. Read what the class loved, then add yours.
+            <span ref={countRef} className="hl rose">0</span> notes so far. Read what the class loved about this semester, then add yours.
           </p>
+          {STATUS_TEXT[status] && (
+            <p className={`wall-status ${status}`} role="status">
+              <span className="wall-status-dot" aria-hidden="true" />
+              {STATUS_TEXT[status]}
+            </p>
+          )}
         </header>
 
         <div className="wall-layout">

@@ -8,13 +8,12 @@ import { gsap, SplitText, useGSAP } from '../lib/gsap';
 import { scrollToTarget } from '../lib/scroll';
 import './Outro.css';
 
-const CODE = `useEffect(() => {
-  const semester = mount("August");
-  return () => {
-    saveMemories(friends, bugs, chai);
-    semester.unmount(); // see you next sem
-  };
-}, []);`;
+const CODE = `last day, semester 2026
+[x] classes attended (most of them)
+[x] assignments in at 11:59pm
+[x] friends made for life
+[ ] say a proper goodbye
+    -> sign the wall first`;
 
 export default function Outro({ messages }) {
   const section = useRef(null);
@@ -57,9 +56,9 @@ export default function Outro({ messages }) {
       <div className="wrap">
         <div className="outro-code">
           <h2>
-            Every component <em>unmounts.</em>
+            Every semester <em>ends.</em>
             <br />
-            The memories stay in state.
+            The people stay.
           </h2>
           <pre>
             <code>{CODE}</code>
@@ -101,7 +100,7 @@ export default function Outro({ messages }) {
           />
         </svg>
         <p className="footer-line">
-          Made in pure React with useState, useEffect and too much chai.
+          Made in pure React for the class of 2026, with too much chai.
           <br />
           Built with Three.js, GSAP, Motion, React Bits and Lenis. Music is generated live in your browser.
         </p>

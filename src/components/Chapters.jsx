@@ -77,8 +77,8 @@ export default function Chapters() {
     <section className="chapters" id="book" ref={section}>
       <div className="chapters-pin">
         <div className="chapters-head wrap">
-          <h2 className="chapters-title">The semester, as a component.</h2>
-          <span className="code-chip">{'<Semester year={2026} />'}</span>
+          <h2 className="chapters-title">The semester, page by page.</h2>
+          <span className="code-chip">{'Aug to Dec 2026'}</span>
         </div>
 
         <div className="book-spread">
@@ -91,7 +91,7 @@ export default function Chapters() {
               <div className="leaf-face leaf-front">
                 <div className="leaf-top">
                   <span className="leaf-no">{c.no}</span>
-                  <span className="code-chip">{c.code}</span>
+                  <span className="code-chip">{c.tag}</span>
                 </div>
                 <span className="eyebrow">{c.month}</span>
                 <h3 className="display leaf-title">{c.title}</h3>
@@ -104,7 +104,7 @@ export default function Chapters() {
                 <span className="leaf-back-month hand">{c.month}</span>
                 <Doodle type={c.doodle} size={170} />
                 <span className="leaf-back-done">
-                  <Check size={12} weight="bold" /> {c.code} done
+                  <Check size={12} weight="bold" /> {c.tag} done
                 </span>
                 <span className="leaf-page left">p. {String(i * 2 + 2).padStart(2, '0')}</span>
                 <div className="shade" />

@@ -1,43 +1,144 @@
-import { useCallback, useEffect, useState } from 'react';
-import { SEED_MESSAGES } from '../data/messages';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { normalizeTopic, SEED_MESSAGES } from '../data/messages';
+import { fetchSignatures, insertSignature, isShared, subscribeSignatures } from '../lib/backend';
 
-const KEY = 'sbyg.messages';
+const LOCAL_KEY = 'sbyg.messages'; // browser-only wall (no backend configured), and older visits
+const PENDING_KEY = 'sbyg.pending'; // signed here, not yet confirmed by the shared wall
+const SEED_UNTIL = 6; // example notes fill the wall until this many real ones exist
 
-const readStored = () => {
+const read = (k) => {
   try {
-    const raw = localStorage.getItem(KEY);
-    const parsed = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? parsed : [];
+    const v = JSON.parse(localStorage.getItem(k) || '[]');
+    return Array.isArray(v) ? v : [];
   } catch {
     return [];
   }
 };
+const write = (k, v) => {
+  try {
+    if (v.length) localStorage.setItem(k, JSON.stringify(v));
+    else localStorage.removeItem(k);
+  } catch {
+    /* storage blocked: keep in memory */
+  }
+};
 
-// Seeds + visitor signatures (newest first). Swap localStorage for an API later.
+const uuid = () =>
+  crypto.randomUUID?.() ??
+  'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+    const r = (Math.random() * 16) | 0;
+    return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16);
+  });
+const isUuid = (id) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
+
+const clean = (m) => ({ ...m, topic: normalizeTopic(m.topic) });
+
+// Notes signed in this browser before the shared wall existed move into the upload queue once.
+function initialPending() {
+  if (!isShared) return [];
+  const legacy = read(LOCAL_KEY).map((m) => ({ ...m, id: isUuid(m.id) ? m.id : uuid() }));
+  const pending = [...read(PENDING_KEY), ...legacy];
+  write(PENDING_KEY, pending);
+  write(LOCAL_KEY, []);
+  return pending;
+}
+
+/**
+ * The wall's notes, newest first.
+ * Shared mode (Supabase configured): everyone sees everyone's notes, live.
+ * Local mode: notes stay in this browser only.
+ */
 export default function useMessages() {
-  const [stored, setStored] = useState(readStored);
+  const [remote, setRemote] = useState([]);
+  const [pending, setPending] = useState(initialPending);
+  const [local, setLocal] = useState(() => (isShared ? [] : read(LOCAL_KEY)));
+  const [status, setStatus] = useState(isShared ? 'loading' : 'local');
+  const pendingRef = useRef(pending);
+  pendingRef.current = pending;
 
+  const upsertRemote = useCallback((msg) => {
+    setRemote((prev) => (prev.some((m) => m.id === msg.id) ? prev : [msg, ...prev].sort((a, b) => b.createdAt - a.createdAt)));
+  }, []);
+
+  const dropPending = useCallback((id) => {
+    setPending((prev) => {
+      const next = prev.filter((m) => m.id !== id);
+      write(PENDING_KEY, next);
+      return next;
+    });
+  }, []);
+
+  const upload = useCallback(
+    async (msg) => {
+      try {
+        await insertSignature(msg);
+        upsertRemote(msg);
+        dropPending(msg.id);
+        return true;
+      } catch {
+        return false; // stays queued and is retried on the next visit or when the tab comes back
+      }
+    },
+    [upsertRemote, dropPending]
+  );
+
+  // Shared mode: load, subscribe, and flush anything queued in this browser.
   useEffect(() => {
-    try {
-      localStorage.setItem(KEY, JSON.stringify(stored));
-    } catch {
-      /* storage full or blocked: keep in memory */
-    }
-  }, [stored]);
-
-  const addMessage = useCallback((entry) => {
-    const msg = {
-      id: `you-${Date.now().toString(36)}`,
-      createdAt: Date.now(),
-      ...entry,
+    if (!isShared) return undefined;
+    let alive = true;
+    const load = async () => {
+      try {
+        const rows = await fetchSignatures();
+        if (!alive) return;
+        setRemote(rows);
+        setStatus('live');
+        pendingRef.current.forEach((m) => upload(m));
+      } catch {
+        if (alive) setStatus('offline');
+      }
     };
-    setStored((prev) => [msg, ...prev]);
-    return msg;
-  }, []);
+    load();
+    const unsubscribe = subscribeSignatures({
+      onInsert: (m) => upsertRemote(m),
+      onDelete: (id) => id && setRemote((prev) => prev.filter((m) => m.id !== id)),
+    });
+    const onVisible = () => document.visibilityState === 'visible' && load();
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      alive = false;
+      unsubscribe();
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, [upload, upsertRemote]);
 
-  const removeMessage = useCallback((id) => {
-    setStored((prev) => prev.filter((m) => m.id !== id));
-  }, []);
+  // Local mode: persist.
+  useEffect(() => {
+    if (!isShared) write(LOCAL_KEY, local);
+  }, [local]);
 
-  return { messages: [...stored, ...SEED_MESSAGES], addMessage, removeMessage, ownCount: stored.length };
+  const addMessage = useCallback(
+    (entry) => {
+      const msg = { id: uuid(), createdAt: Date.now(), ...entry };
+      if (!isShared) {
+        setLocal((prev) => [msg, ...prev]);
+        return msg;
+      }
+      setPending((prev) => {
+        const next = [msg, ...prev];
+        write(PENDING_KEY, next);
+        return next;
+      });
+      upload(msg);
+      return msg;
+    },
+    [upload]
+  );
+
+  const messages = useMemo(() => {
+    const seen = new Set();
+    const real = [...pending, ...remote, ...local].filter((m) => (seen.has(m.id) ? false : seen.add(m.id))).map(clean);
+    return real.length < SEED_UNTIL ? [...real, ...SEED_MESSAGES] : real;
+  }, [pending, remote, local]);
+
+  return { messages, addMessage, status, pendingCount: pending.length };
 }

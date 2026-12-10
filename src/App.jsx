@@ -5,7 +5,7 @@ import PageIndicator from './components/PageIndicator';
 import InkCursor from './components/InkCursor';
 import Hero from './components/Hero';
 import Chapters from './components/Chapters';
-import LovedReact from './components/LovedReact';
+import LovedSem from './components/LovedSem';
 import SignatureWall from './components/SignatureWall';
 import Outro from './components/Outro';
 import ClickSpark from './components/reactbits/ClickSpark';
@@ -18,7 +18,7 @@ import './components/Wall.css';
 export default function App() {
   const [ready, setReady] = useState(false);
   const sparkRef = useRef(null);
-  const { messages, addMessage } = useMessages();
+  const { messages, addMessage, status } = useMessages();
   useLenis();
 
   const spark = useCallback((x, y) => sparkRef.current?.spark(x, y), []);
@@ -65,8 +65,8 @@ export default function App() {
         <main>
           <Hero ready={ready} />
           <Chapters />
-          <LovedReact messages={messages} />
-          <SignatureWall messages={messages} addMessage={addMessage} />
+          <LovedSem messages={messages} />
+          <SignatureWall messages={messages} addMessage={addMessage} status={status} />
           <Outro messages={messages} />
         </main>
       </ClickSpark>

@@ -2,7 +2,7 @@
 
 An end-of-semester **last-day signature wall**, built in pure React.
 
-A 3D yearbook flips open, the semester plays out as React lifecycle chapters (`mount()` in August to `unmount()` in December), and everyone signs the wall with what they loved about ReactJS and this semester. Every section is animated.
+A 3D yearbook flips open, the semester plays out chapter by chapter (week 1 in August to the last day in December), and everyone signs the wall with what they loved about the semester: the classes, the people and the moments. Every section is animated.
 
 ## Run it
 
@@ -20,15 +20,26 @@ Needs Node 18 or newer.
 1. **Preloader**: a signature writes itself in, then you choose *Enter with sound* or *Enter quietly*.
 2. **Hero**: a 3D yearbook that opens and dives into its pages as you scroll.
 3. **The book**: six pinned chapters that turn like real pages, each with a hand-drawn doodle that draws itself in.
-4. **Loved**: what the class loved about React, as scrolling marquees, tilt cards, a week-2 counter and a draggable stack of notes.
-5. **The wall**: every signature on a fabric wall. Filter by React or semester, click a card to read it in full.
+4. **Loved**: what the class loved this semester, as scrolling marquees, tilt cards, a deadlines counter and a draggable stack of notes.
+5. **The wall**: every signature on a fabric wall. Filter by classes, people or moments, and click a card to read it in full. New notes appear live for everyone.
 6. **Sign it**: write a note, draw your signature, and pin it. Your card flies onto the wall and your strokes replay.
 7. **Goodbye**: "see you next sem", the names of everyone who signed, and back to top.
 
-## Edit the messages
+## Shared wall (Supabase)
 
-- Seed messages, chapters and the "loved" words live in `src/data/messages.js`.
-- New signatures are saved in the visitor's browser (localStorage key `sbyg.messages`), so they stay on that device only. To share signatures across devices, replace the storage in `src/hooks/useMessages.js` with an API call.
+Signatures are stored in a free [Supabase](https://supabase.com) database, so everyone sees the same wall and new notes appear live.
+
+1. Create a Supabase project.
+2. Open **SQL Editor**, paste [`supabase/schema.sql`](supabase/schema.sql) and run it. It creates the `signatures` table, lets anyone read and add notes (no editing or deleting from the site) and turns on live updates.
+3. Copy `.env.example` to `.env.local` and fill in the project URL and anon key from **Project Settings > API**.
+4. `npm run dev` to try it, `npm run deploy` to publish.
+
+Without `.env.local` the site still works, but notes are saved only in each visitor's browser. To remove an unwanted note, delete its row in **Table Editor > signatures**.
+
+## Edit the content
+
+- Topics, example notes, chapters and the "loved" words live in `src/data/messages.js`.
+- Example notes fill the wall until the class has signed 6 real ones.
 
 ## Music
 
@@ -46,6 +57,7 @@ Music starts only when a visitor picks *Enter with sound*. The record button in 
 | SplitText, BlurText, ScrollVelocity, ClickSpark, Magnet, CircularText, TextPressure, Stack | React Bits (`src/components/reactbits`) |
 | Smooth scroll | Lenis |
 | Signature pad and stroke replay | perfect-freehand |
+| Shared, live signature storage | Supabase (Postgres, row level security, realtime) |
 | Music and sound effects | Web Audio API |
 | Icons | Phosphor |
 | Build | Vite 6, React 19 |
@@ -57,9 +69,10 @@ src/
   components/      page sections, signature pad, cards, nav, cursor
   components/reactbits/   React Bits components
   three/           Yearbook, fabric wall, canvas textures
-  data/messages.js seed messages and chapters
+  data/messages.js topics, example notes, chapters
   hooks/           messages, Lenis, sound
-  lib/             GSAP setup, audio, ink helpers, fonts
+  lib/             GSAP setup, Supabase backend, audio, ink helpers, fonts
+supabase/schema.sql  database table and access rules
 ```
 
 ## Accessibility

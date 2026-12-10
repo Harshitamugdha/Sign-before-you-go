@@ -36,24 +36,31 @@ function paper(ctx, w, h, tint = '#fdfdfb') {
 const SKY = '#3d9fd6';
 const SUN_WASH = 'rgba(255, 211, 110, 0.55)';
 
-function atom(ctx, cx, cy, r, lw = 3) {
+// A hand-drawn sparkle with a watercolour wash (the yearbook's little emblem).
+function sparkle(ctx, cx, cy, r, lw = 3) {
   ctx.save();
-  // watercolour wash behind the atom
   ctx.fillStyle = 'rgba(191, 228, 246, 0.5)';
   ctx.beginPath();
-  ctx.arc(cx + r * 0.06, cy + r * 0.05, r * 0.82, 0, Math.PI * 2);
+  ctx.arc(cx + r * 0.06, cy + r * 0.05, r * 0.7, 0, Math.PI * 2);
   ctx.fill();
-  ctx.strokeStyle = SKY;
-  ctx.lineWidth = lw;
-  for (let i = 0; i < 3; i++) {
+  const star = (x, y, R, k) => {
     ctx.beginPath();
-    ctx.ellipse(cx, cy, r, r * 0.38, (i * Math.PI) / 3, 0, Math.PI * 2);
+    for (let i = 0; i < 4; i++) {
+      const a0 = (i * Math.PI) / 2 - Math.PI / 2;
+      const a1 = a0 + Math.PI / 4;
+      ctx.lineTo(x + Math.cos(a0) * R, y + Math.sin(a0) * R);
+      ctx.quadraticCurveTo(x, y, x + Math.cos(a1 + Math.PI / 4) * R, y + Math.sin(a1 + Math.PI / 4) * R);
+    }
+    ctx.closePath();
+    ctx.lineWidth = lw * k;
+    ctx.lineJoin = 'round';
     ctx.stroke();
-  }
-  ctx.beginPath();
-  ctx.fillStyle = INK;
-  ctx.arc(cx, cy, r * 0.12, 0, Math.PI * 2);
-  ctx.fill();
+  };
+  ctx.strokeStyle = SKY;
+  star(cx, cy, r, 1);
+  ctx.strokeStyle = INK;
+  star(cx + r * 0.78, cy - r * 0.62, r * 0.26, 0.8);
+  star(cx - r * 0.8, cy + r * 0.55, r * 0.18, 0.7);
   ctx.restore();
 }
 
@@ -113,7 +120,7 @@ export function coverTexture() {
   ctx.textAlign = 'center';
   ctx.fillText('THE  YEARBOOK  ·  SEMESTER  END', W / 2, 150);
 
-  atom(ctx, W / 2, 400, 150, 4);
+  sparkle(ctx, W / 2, 400, 150, 4);
 
   ctx.fillStyle = INK;
   ctx.font = "italic 400 110px 'Playfair Display', serif";
@@ -123,14 +130,14 @@ export function coverTexture() {
 
   ctx.font = "500 24px 'JetBrains Mono', monospace";
   ctx.fillStyle = GRAPHITE;
-  ctx.fillText('CLASS OF 2026  ·  <REACT />', W / 2, 920);
+  ctx.fillText('CLASS OF 2026  ·  AUG TO DEC', W / 2, 920);
   ctx.textAlign = 'left';
 
   // people already signed the cover
   hand(ctx, 'miss u all ♥', 120, 1060, 54, -0.12, 'Caveat', '#e5636b');
   hand(ctx, 'Aanya', 640, 1050, 62, 0.08, 'La Belle Aurore');
   swoosh(ctx, 630, 1075, 220, 1);
-  hand(ctx, 'useEffect(() => friends, [])', 150, 1190, 34, -0.04, 'Nothing You Could Do');
+  hand(ctx, 'same bench next sem?', 150, 1190, 40, -0.04, 'Nothing You Could Do');
   hand(ctx, "Rohan '26", 700, 1210, 52, -0.1, 'Reenie Beanie');
   return toTexture(c);
 }
@@ -145,7 +152,7 @@ export function coverInsideTexture() {
   ctx.fillText('this book belongs to', 110, 220);
   ctx.fillText('all of us.', 110, 300);
   hand(ctx, 'property of the class of 2026. do not return to sender', 110, 420, 48, -0.03, 'Caveat', GRAPHITE, 780);
-  atom(ctx, 760, 1080, 110, 3);
+  sparkle(ctx, 760, 1080, 110, 3);
   return toTexture(c);
 }
 
@@ -181,7 +188,7 @@ export function pageTexture(index, back = false) {
   ctx.fillStyle = SUN_WASH;
   ctx.fillRect(126, y + 2, 230, 34);
   hand(ctx, `xo, ${b.name}`, 140, y + 40, 58, 0.05, 'Reenie Beanie');
-  if (index % 2 === 0) atom(ctx, W - 180, 160, 60, 2.5);
+  if (index % 2 === 0) sparkle(ctx, W - 180, 160, 60, 2.5);
   return toTexture(c, back);
 }
 

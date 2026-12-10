@@ -4,16 +4,16 @@ import ScrollVelocity from './reactbits/ScrollVelocity';
 import SplitText from './reactbits/SplitText';
 import BlurText from './reactbits/BlurText';
 import Stack from './reactbits/Stack';
-import { REACT_LOVES } from '../data/messages';
+import { SEM_LOVES } from '../data/messages';
 import { useSpark } from '../context/SparkContext';
 import { sound } from '../lib/audio';
-import './LovedReact.css';
+import './LovedSem.css';
 
 const HOOKS = [
-  { name: 'useState', line: 'const [vibes, setVibes] = useState("immaculate")', note: 'the first time a button changed the page, we gasped.' },
-  { name: 'JSX', line: 'return <Friends always />', note: 'HTML in JS felt illegal. then it felt like home.' },
-  { name: 'Components', line: '<Card /> <Card /> <Card />', note: 'write it once, reuse it forever. like a good playlist.' },
-  { name: 'useEffect', line: 'useEffect(() => hangout(), [friday])', note: 'side effects include: friendships, late nights.' },
+  { name: 'Late-night labs', line: 'status: still debugging at 2:07am', note: 'the bug was one missing bracket. we still celebrated.' },
+  { name: 'The canteen', line: 'order: 2 chai, 1 samosa, 47 opinions', note: 'every big decision this sem happened over chai.' },
+  { name: 'Group projects', line: 'members: 4 / doing the work: 4 (eventually)', note: 'started as strangers, submitted as a team.' },
+  { name: 'Exam week', line: 'sleep: 0 / notes: borrowed / hope: high', note: 'we survived it together. mostly on caffeine.' },
 ];
 
 function TiltCard({ children, className = '' }) {
@@ -48,10 +48,10 @@ function TiltCard({ children, className = '' }) {
 function Counter() {
   const [count, setCount] = useState(0);
   const { spark } = useSpark();
-  const reactions = ['click it.', 'whoa.', 'it REACTS.', 'again!', 'this is state.', 'ok, we get it.'];
+  const reactions = ['click it.', 'one down.', 'we lived.', 'again!', 'unstoppable.', 'ok, legend.'];
   return (
     <div className="counter-card">
-      <span className="hand counter-label">try it. this was us in week 2:</span>
+      <span className="hand counter-label">try it. deadlines we survived:</span>
       <div className="counter-row">
         <button
           className="counter-btn"
@@ -62,7 +62,7 @@ function Counter() {
           }}
           data-cursor="click"
         >
-          setCount(c =&gt; c + 1)
+          +1 deadline
         </button>
         <div className="counter-num" aria-live="polite">
           <AnimatePresence mode="popLayout" initial={false}>
@@ -93,20 +93,20 @@ function Counter() {
   );
 }
 
-export default function LovedReact({ messages }) {
-  const notes = messages.filter((m) => m.topic === 'react').slice(0, 6);
+export default function LovedSem({ messages }) {
+  const notes = messages.slice(0, 6);
   const sectionRef = useRef(null);
 
   return (
     <section className="loved" id="loved" ref={sectionRef}>
       <div className="wrap loved-head">
         <SplitText tag="h2" text="We came for the grades." className="display loved-title" effect="skew" splitType="words" delay={90} textAlign="left" />
-        <SplitText tag="h2" text="We stayed for the hooks." className="display loved-title italic" effect="skew" splitType="words" delay={90} textAlign="left" />
+        <SplitText tag="h2" text="We stayed for each other." className="display loved-title italic" effect="skew" splitType="words" delay={90} textAlign="left" />
       </div>
 
       <div className="loved-marquee">
         <ScrollVelocity
-          texts={[REACT_LOVES.join(' + ') + ' + ', 'useState + useEffect + useMemo + useRef + useContext + useCallback + ']}
+          texts={[SEM_LOVES.join(' + ') + ' + ', 'Classes + People + Moments + Deadlines + Fests + Friends + ']}
           velocity={60}
           className="marquee-text"
           outlineAlternate

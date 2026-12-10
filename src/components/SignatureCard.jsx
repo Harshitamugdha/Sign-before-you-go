@@ -1,16 +1,20 @@
 import { useRef } from 'react';
 import { motion, useInView } from 'motion/react';
-import { Atom, Sparkle } from '@phosphor-icons/react';
+import { BookOpenText, Sparkle, UsersThree } from '@phosphor-icons/react';
+import { normalizeTopic, TOPICS } from '../data/messages';
 import SignatureInk from './SignatureInk';
 import { sound } from '../lib/audio';
 import { rotationFor, seeded } from '../lib/ink';
 
+export const TOPIC_ICONS = { classes: BookOpenText, people: UsersThree, moments: Sparkle };
+
 export function TopicLabel({ topic }) {
-  const react = topic === 'react';
+  const key = normalizeTopic(topic);
+  const Icon = TOPIC_ICONS[key];
   return (
-    <span className={`sig-topic ${react ? 'react' : 'sem'}`}>
-      {react ? <Atom size={13} weight="bold" /> : <Sparkle size={13} weight="bold" />}
-      {react ? 'about React' : 'about the sem'}
+    <span className={`sig-topic ${key}`}>
+      <Icon size={13} weight="bold" />
+      {TOPICS.find((t) => t.key === key).tag}
     </span>
   );
 }
