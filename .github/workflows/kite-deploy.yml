@@ -18,7 +18,8 @@ on:
 
 permissions:
   contents: read
-  id-token: write
+  id-token: write # GitHub OIDC: AWS login without keys, and signing the attestation
+  attestations: write # Sigstore provenance for the build manifest
 
 concurrency:
   group: kite-deploy
@@ -52,6 +53,49 @@ jobs:
 
       - name: Build
         run: "npm run build"
+
+      - name: Write build manifest
+        run: |
+          cat > "$RUNNER_TEMP/kite-manifest.cjs" <<'KITE_MANIFEST'
+          const fs = require("fs"), path = require("path"), crypto = require("crypto");
+          const root = path.resolve(process.env.OUTPUT_DIR);
+          const files = {};
+          let totalBytes = 0;
+          const walk = (dir) => {
+            for (const e of fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+              const p = path.join(dir, e.name);
+              if (e.isDirectory()) walk(p);
+              else if (e.isFile()) {
+                const bytes = fs.readFileSync(p);
+                const rel = path.relative(root, p).split(path.sep).join("/");
+                files[rel] = { sha256: crypto.createHash("sha256").update(bytes).digest("hex"), size: bytes.length };
+                totalBytes += bytes.length;
+              }
+            }
+          };
+          walk(root);
+          const manifest = { version: 1, commit: process.env.GITHUB_SHA, runId: Number(process.env.GITHUB_RUN_ID),
+            fileCount: Object.keys(files).length, totalBytes, files };
+          fs.writeFileSync(path.join(process.env.RUNNER_TEMP, "kite-manifest.json"), JSON.stringify(manifest));
+          console.log("Manifest: " + manifest.fileCount + " files, " + totalBytes + " bytes");
+          KITE_MANIFEST
+          node "$RUNNER_TEMP/kite-manifest.cjs"
+
+      # Signs the manifest (and so every file hash in it) back to this commit and run.
+      # Free GitHub plans can only attest public repos, so a failure here doesn't stop the deploy.
+      - name: Attest build provenance
+        continue-on-error: true
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: ${{ runner.temp }}/kite-manifest.json
+
+      - name: Upload manifest artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: kite-manifest
+          path: ${{ runner.temp }}/kite-manifest.json
+          if-no-files-found: error
+          retention-days: 90
 
       - name: Configure AWS credentials (OIDC)
         uses: aws-actions/configure-aws-credentials@v5
